@@ -5,22 +5,15 @@ let { data } = require('../utils/data')
 let slugify = require('slugify')
 let { IncrementalId } = require('../utils/IncrementalIdHandler')
 
-/* GET users listing. */
-///api/v1/products
 router.get('/', function (req, res, next) {
-  let titleQ = req.query.title ? req.query.title : '';
-  let maxPrice = req.query.maxPrice ? req.query.maxPrice : 1E4;
-  let minPrice = req.query.minPrice ? req.query.minPrice : 0;
-  let categoryName = req.query.category ? req.query.category : '';
+  let name = req.query.name ? req.query.name : '';
   let result = data.filter(function (e) {
     return (!e.isDeleted) &&
-      e.title.toLowerCase().includes(titleQ.toLowerCase())
-      && e.price > minPrice
-      && e.price < maxPrice
-      && e.category.name.toLowerCase().includes(categoryName.toLowerCase())
+      e.title.toLowerCase().includes(name.toLowerCase())
   })
   res.send(result);
 });
+
 router.get('/slug/:slug', function (req, res, next) {
   let slug = req.params.slug;
   let result = data.find(
@@ -36,7 +29,6 @@ router.get('/slug/:slug', function (req, res, next) {
     })
   }
 });
-///api/v1/products/1
 router.get('/:id', function (req, res, next) {
   let result = data.find(
     function (e) {
@@ -51,17 +43,15 @@ router.get('/:id', function (req, res, next) {
     })
   }
 });
+
 router.post('/', function (req, res, next) {
   let newObj = {
     id: IncrementalId(data),
-    title: req.body.title,
-    slug: slugify(req.body.title, {
+    name: req.body.name,
+    slug: slugify(req.body.name, {
       replacement: '-', lower: true, locale: 'vi',
     }),
-    price: req.body.price,
-    description: req.body.description,
-    category: req.body.categoryId,
-    images: req.body.images,
+    image: req.body.image,
     creationAt: new Date(Date.now()),
     updatedAt: new Date(Date.now())
   }
@@ -74,9 +64,7 @@ router.put('/:id', function (req, res, next) {
     }
   );
   if (result) {
-    //res.status(200).send(result)
     let body = req.body;
-    console.log("nhan duoc", body)
     let keys = Object.keys(body);
     for (const key of keys) {
       if (result[key]) {
@@ -97,7 +85,6 @@ router.delete('/:id', function (req, res, next) {
     }
   );
   if (result) {
-    //res.status(200).send(result)
     result.isDeleted = true;
     res.send(result)
   } else {
